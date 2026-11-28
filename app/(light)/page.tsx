@@ -7,6 +7,7 @@ import { DesignNav } from "@/components/design/DesignNav";
 import { Hero } from "@/components/design/Hero";
 import { UpcomingEvents } from "@/components/design/UpcomingEvents";
 import { Manifesto } from "@/components/design/Manifesto";
+import { CampusShowcase } from "@/components/design/CampusShowcase";
 import { BuildRail } from "@/components/design/BuildRail";
 import { WhyJoin } from "@/components/design/WhyJoin";
 import { EventFormats, Learn } from "@/components/design/EventsLearn";
@@ -44,6 +45,8 @@ export default async function Home() {
         <UpcomingEvents initialEvents={events} todayIso={todayIso} />
         <SectionDivider />
         <Manifesto />
+        <SectionDivider />
+        <CampusShowcase />
         <SectionDivider />
         <BuildRail />
         <SectionDivider />
