@@ -818,6 +818,282 @@ html[data-theme="dark"]:has(.sbg-light[data-themable="true"]) .sbg-light .cta-ca
   pointer-events: none;
 }
 
+/* ── CAMPUS: drone descent (components/design/CampusShowcase.tsx) ──
+   One aerial photo, cut into three masked depth bands (sky, ridges, campus: lib/design/campus.ts).
+   Below lg: normal flow, a light parallax on --m, numbered dots and a legend.
+   lg and up: a 220svh scene pins the stage and --t pans the photo from the sky (0) down onto the
+   campus (1) while the bands drift at different speeds and the hotspots fade in as they come into
+   frame. The photo itself is never colour-filtered (DESIGN.md 13.7). */
+.sbg-light .campus {
+  --m: 0;
+  padding-block: 48px 8px;
+}
+.sbg-light .campus-pin {
+  position: relative;
+}
+.sbg-light .campus-copy {
+  position: relative;
+  z-index: 4;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.sbg-light .campus-frame {
+  position: relative;
+  container-type: inline-size;
+  overflow-x: clip;
+  margin-top: 4px;
+}
+.sbg-light .campus-img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar);
+  transform: translate3d(0, calc((0.5 - var(--m)) * 36px), 0);
+  will-change: transform;
+}
+.sbg-light .campus-band {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transform: translate3d(0, calc((var(--m) - 0.5) * var(--depth) * 0.4px), 0);
+}
+.sbg-light .campus-band[data-band="sky"] { z-index: 1; }
+.sbg-light .campus-band[data-band="ridges"] { z-index: 2; }
+.sbg-light .campus-band[data-band="campus"] { z-index: 3; }
+
+/* soft fog drifting over the valley (inside the ridges band, so its mask confines it) */
+.sbg-light .campus-mist {
+  position: absolute;
+  inset: 29% -12% 51% -12%;
+  pointer-events: none;
+}
+.sbg-light .campus-mist span {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38% 46% at 22% 55%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(30% 40% at 68% 48%, rgba(255, 255, 255, 0.45), transparent 72%);
+  filter: blur(6px);
+  animation: campus-drift 52s ease-in-out infinite alternate;
+}
+.sbg-light .campus-mist span[data-mist="2"] {
+  background:
+    radial-gradient(34% 42% at 48% 62%, rgba(244, 239, 255, 0.5), transparent 70%),
+    radial-gradient(26% 36% at 88% 40%, rgba(255, 255, 255, 0.4), transparent 72%);
+  animation-duration: 66s;
+  animation-direction: alternate-reverse;
+}
+.sbg-light .campus-mist span[data-mist="3"] {
+  background: linear-gradient(180deg, transparent 10%, rgba(255, 255, 255, 0.28) 50%, transparent 90%);
+  animation-duration: 41s;
+}
+@keyframes campus-drift {
+  from { translate: -5% 0; }
+  to { translate: 5% 0; }
+}
+
+.sbg-light .campus-spots {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.sbg-light .campus-spot {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.sbg-light .campus-spot-num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #fff;
+  background: rgb(var(--sbg-lilac-600));
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 6px 16px -4px rgba(76, 29, 149, 0.6);
+}
+.sbg-light .campus-spot-dot,
+.sbg-light .campus-spot-pill {
+  display: none;
+}
+.sbg-light .campus-caption {
+  position: absolute;
+  z-index: 5;
+  left: var(--gutter);
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  scale: 0.9;
+  transform-origin: 0 100%;
+}
+@media (min-width: 640px) {
+  .sbg-light .campus-caption {
+    padding: 9px 14px;
+    border-radius: 14px;
+    scale: none;
+  }
+}
+.sbg-light .campus-legend {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+@media (min-width: 640px) {
+  .sbg-light .campus-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .sbg-light .campus {
+    height: 220svh;
+    padding: 0;
+  }
+  .sbg-light .campus-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .sbg-light .campus-copy {
+    position: absolute;
+    inset: clamp(96px, 15svh, 150px) 0 auto 0;
+    opacity: clamp(0, calc((0.5 - var(--t)) * 5), 1);
+    transform: translate3d(0, calc(var(--t) * -70px), 0);
+  }
+  .sbg-light .campus-panel {
+    max-width: 560px;
+    padding: 34px 38px 36px;
+    border-radius: 28px;
+    background: var(--surface);
+    border: 1px solid var(--surface-line);
+    box-shadow: 0 1px 0 var(--hl) inset, 0 20px 50px -24px var(--shadow-tint), 0 2px 6px -2px var(--shadow-soft);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+  .sbg-light .campus-frame {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+  /* pan: 0 shows the top of the photo, 1 lands its bottom edge on the bottom of the viewport */
+  .sbg-light .campus-img {
+    transform-origin: 50% 0;
+    transform: translate3d(0, calc(var(--t) * (100svh - 100cqw * var(--hr))), 0) scale(calc(1.08 - var(--t) * 0.08));
+  }
+  .sbg-light .campus-band {
+    transform: translate3d(0, calc((var(--t) - 0.5) * var(--depth) * 1px), 0);
+  }
+  /* visibility window: mirrors hotspotVisibility() (view 0.5, reach 30, feather 8) */
+  .sbg-light .campus-spot {
+    --c: calc(25 + var(--t) * 50);
+    --vis: clamp(0, calc((30 - max(var(--hy) - var(--c), var(--c) - var(--hy))) / 8), 1);
+    opacity: var(--vis);
+    transform: translate3d(0, calc((1 - var(--vis)) * 14px), 0);
+  }
+  .sbg-light .campus-spot-num {
+    display: none;
+  }
+  .sbg-light .campus-spot-dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    width: 16px;
+    height: 16px;
+    translate: -50% -50%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 3px rgb(var(--sbg-lilac-500) / 0.85), 0 6px 18px -4px rgba(76, 29, 149, 0.6);
+  }
+  .sbg-light .campus-spot-dot::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    translate: -50% -50%;
+    background: rgb(var(--sbg-spark));
+  }
+  .sbg-light .campus-spot-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 999px;
+    border: 2px solid rgb(var(--sbg-lilac-400));
+    animation: campus-pulse 2.6s var(--ease-out) infinite;
+  }
+  .sbg-light .campus-spot-pill {
+    position: absolute;
+    left: 20px;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    translate: 0 -50%;
+    padding: 8px 14px 9px;
+    border-radius: 14px;
+    white-space: nowrap;
+  }
+  .sbg-light .campus-caption {
+    bottom: 32px;
+    opacity: clamp(0, calc((var(--t) - 0.3) * 5), 1);
+  }
+  /* on desktop the landmarks are labelled in the photo; the list stays for assistive tech */
+  .sbg-light .campus-legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+@keyframes campus-pulse {
+  from { opacity: 0.8; scale: 1; }
+  to { opacity: 0; scale: 2.4; }
+}
+/* No JavaScript: --t never moves, so show the settled composition instead of a frozen pin. */
+@media (scripting: none) {
+  .sbg-light .campus-img,
+  .sbg-light .campus-band,
+  .sbg-light .campus-copy,
+  .sbg-light .campus-spot {
+    transform: none;
+    opacity: 1;
+  }
+  .sbg-light .campus-caption {
+    opacity: 1;
+  }
+  @media (min-width: 1024px) {
+    .sbg-light .campus {
+      height: auto;
+    }
+    .sbg-light .campus-pin {
+      height: auto;
+      position: relative;
+    }
+    .sbg-light .campus-frame {
+      position: relative;
+    }
+  }
+}
+
 /* ── Reveal on enter ────────────────────────────────────── */
 .sbg-light .reveal {
   opacity: 0;
@@ -992,6 +1268,36 @@ body:has(.sbg-light) [data-sonner-toast] [data-icon] {
   }
   .sbg-light .rail-track {
     transform: none;
+  }
+  /* the campus descent becomes one settled photo: no pan, no drift, every landmark shown */
+  .sbg-light .campus-img,
+  .sbg-light .campus-band,
+  .sbg-light .campus-copy,
+  .sbg-light .campus-spot {
+    transform: none;
+    opacity: 1;
+  }
+  .sbg-light .campus-caption {
+    opacity: 1;
+  }
+  .sbg-light .campus-mist span,
+  .sbg-light .campus-spot-dot::after {
+    animation: none;
+  }
+  .sbg-light .campus-spot-dot::after {
+    opacity: 0;
+  }
+  @media (min-width: 1024px) {
+    .sbg-light .campus {
+      height: auto;
+    }
+    .sbg-light .campus-pin {
+      position: relative;
+      height: auto;
+    }
+    .sbg-light .campus-frame {
+      position: relative;
+    }
   }
 }
 

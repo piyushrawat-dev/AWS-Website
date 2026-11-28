@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
     ];
 
     return [
-      ...["/members", "/logos", "/flowers", "/fonts", "/assets"].map((dir) => ({
+      ...["/members", "/logos", "/flowers", "/fonts", "/assets", "/campus"].map((dir) => ({
         source: `${dir}/:path*`,
         headers: publicAssetCache,
       })),
